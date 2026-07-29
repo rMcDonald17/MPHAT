@@ -1,0 +1,7 @@
+# Normalize line endings to LF across platforms (fixes mixed CRLF/LF).
+* text=auto eol=lf
+
+# Treat these as binary so git never mangles line endings.
+*.png binary
+*.pdf binary
+*.tar binary

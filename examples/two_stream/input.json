@@ -1,0 +1,60 @@
+{
+    "$schema": "../../input.schema.json",
+    "control": {
+        "max_iterations": 2000,
+        "solver_tolerance": 1e-6,
+        "field_solver": "direct",
+        "diagnostic_interval": 500,
+        "random_seed": 1938374,
+        "dt": 1.33e-12,
+        "max_steps": 2300,
+        "perturbation": {
+            "enabled": true,
+            "amplitude": 0.001,
+            "mode": 1
+        }
+    },
+    "output": {
+        "file_prefix_fields": "tsi_fields",
+        "file_prefix_particles": "tsi_particles",
+        "dump_fields": {
+            "enabled": true,
+            "stride": 1,
+            "interval": 25
+        },
+        "dump_particles": {
+            "enabled": true,
+            "stride": 5,
+            "interval": 500
+        },
+        "dump_species": []
+    },
+    "geometry": {
+        "length": 0.002,
+        "num_cells": 412
+    },
+    "boundaries": {
+        "left": "Periodic",
+        "right": "Periodic"
+    },
+    "species": [
+        {
+            "name": "electron_beam_right",
+            "num_particles": 50000,
+            "temperature_K": 198.0,
+            "drift_velocity_m_s": 1.0954e6,
+            "density_m3": 5e15,
+            "mass_kg": 9.109e-31,
+            "charge_C": -1.602e-19
+        },
+        {
+            "name": "electron_beam_left",
+            "num_particles": 50000,
+            "temperature_K": 198.0,
+            "drift_velocity_m_s": -1.0954e6,
+            "density_m3": 5e15,
+            "mass_kg": 9.109e-31,
+            "charge_C": -1.602e-19
+        }
+    ]
+}
