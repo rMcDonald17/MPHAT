@@ -46,10 +46,10 @@ measurements of the growth rate:
 
 ```
 Field-energy fit (all modes)
-  gamma   = 1.9193e+09 rad/s = 0.340 omega_pe
+  gamma   = 1.9848e+09 rad/s = 0.352 omega_pe
   theory  = 1.9946e+09 rad/s = 0.354 omega_pe
-  R^2     = 0.9812  (ok)
-  ceiling = 0.96x     (ok)
+  R^2     = 0.9948  (ok)
+  ceiling = 1.00x     (ok)
 ```
 
 - **Field-energy fit** sums all modes. Energy grows as `exp(2*gamma*t)`, so the
