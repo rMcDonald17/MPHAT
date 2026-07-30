@@ -1,0 +1,251 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "MPHAT PIC Input Configuration",
+    "description": "Schema for the MPHAT 1D electrostatic PIC input file. Defines the required structure, types, and valid ranges for a simulation config.",
+    "type": "object",
+    "required": [
+        "control",
+        "geometry",
+        "boundaries",
+        "species"
+    ],
+    "additionalProperties": false,
+    "properties": {
+        "$schema": {
+            "type": "string",
+            "description": "Optional reference to this schema file, enables editor validation."
+        },
+        "control": {
+            "type": "object",
+            "description": "Time integration and solver control parameters.",
+            "required": [
+                "dt",
+                "max_steps"
+            ],
+            "additionalProperties": false,
+            "properties": {
+                "max_iterations": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "description": "Maximum Jacobi iterations per field solve."
+                },
+                "solver_tolerance": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "description": "Convergence tolerance on max|phi_new - phi_old| for the field solve."
+                },
+                "field_solver": {
+                    "type": "string",
+                    "enum": [
+                        "jacobi",
+                        "direct"
+                    ]
+                },
+                "diagnostic_interval": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "description": "Write diagnostics/output every N steps."
+                },
+                "random_seed": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "Seed for the Kokkos random pool (particle loading)."
+                },
+                "dt": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "description": "Timestep in SI seconds (scaled internally by units.time_scale)."
+                },
+                "max_steps": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "description": "Total number of time steps to advance."
+                },
+                "perturbation": {
+                    "type": "object",
+                    "description": "Optional sinusoidal density perturbation applied at particle load.",
+                    "additionalProperties": false,
+                    "properties": {
+                        "enabled": {
+                            "type": "boolean",
+                            "description": "If true, seed a cosine density perturbation via accept-reject."
+                        },
+                        "amplitude": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 1,
+                            "description": "Perturbation amplitude (fraction of background density)."
+                        },
+                        "mode": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "description": "Integer wavenumber (number of full wavelengths across the domain)."
+                        }
+                    }
+                }
+            }
+        },
+        "geometry": {
+            "type": "object",
+            "description": "Spatial domain definition.",
+            "required": [
+                "length",
+                "num_cells"
+            ],
+            "additionalProperties": false,
+            "properties": {
+                "length": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "description": "Physical domain length in meters. Must resolve the Debye length: dx = length/num_cells should be <~ lambda_D."
+                },
+                "num_cells": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "description": "Number of physical grid cells (excludes ghost padding)."
+                }
+            }
+        },
+        "boundaries": {
+            "type": "object",
+            "description": "Boundary condition on each domain edge.",
+            "required": [
+                "left",
+                "right"
+            ],
+            "additionalProperties": false,
+            "properties": {
+                "left": {
+                    "type": "string",
+                    "enum": [
+                        "Vacuum",
+                        "Reflecting",
+                        "Periodic"
+                    ],
+                    "description": "Left boundary type. Must match a value in get_boundary_enum()."
+                },
+                "right": {
+                    "type": "string",
+                    "enum": [
+                        "Vacuum",
+                        "Reflecting",
+                        "Periodic"
+                    ],
+                    "description": "Right boundary type. For a valid periodic solve, both edges must be Periodic."
+                }
+            }
+        },
+        "output": {
+            "type": "object",
+            "description": "Output file prefixes and per-quantity dump settings.",
+            "additionalProperties": false,
+            "properties": {
+                "file_prefix_fields": {
+                    "type": "string",
+                    "description": "Filename prefix for field CSV dumps."
+                },
+                "file_prefix_particles": {
+                    "type": "string",
+                    "description": "Filename prefix for particle CSV dumps."
+                },
+                "dump_fields": {
+                    "type": "object",
+                    "description": "Field output control.",
+                    "additionalProperties": false,
+                    "properties": {
+                        "enabled": {
+                            "type": "boolean",
+                            "description": "Write field (rho, phi, E) CSVs."
+                        },
+                        "stride": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "description": "Write every Nth grid node (1 = all nodes)."
+                        },
+                        "interval": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    }
+                },
+                "dump_particles": {
+                    "type": "object",
+                    "description": "Particle output control.",
+                    "additionalProperties": false,
+                    "properties": {
+                        "enabled": {
+                            "type": "boolean",
+                            "description": "Write particle (x, v) CSVs for phase-space plots."
+                        },
+                        "stride": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "description": "Write every Nth particle (1 = all). Use >1 to shrink phase-space dumps; do NOT use for diagnostics."
+                        },
+                        "interval": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    }
+                },
+                "dump_species": {
+                    "type": "array",
+                    "description": "Names of species to write particle dumps for. Must match species[].name.",
+                    "items": {
+                        "type": "string"
+                    }
+                }
+            }
+        },
+        "species": {
+            "type": "array",
+            "description": "List of particle species to load. At least one required.",
+            "minItems": 1,
+            "items": {
+                "type": "object",
+                "required": [
+                    "name",
+                    "num_particles",
+                    "density_m3",
+                    "mass_kg",
+                    "charge_C"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "description": "Unique species label."
+                    },
+                    "num_particles": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "description": "Number of macroparticles for this species."
+                    },
+                    "temperature_K": {
+                        "type": "number",
+                        "minimum": 0,
+                        "description": "Thermal temperature in Kelvin (sets Maxwellian velocity spread)."
+                    },
+                    "drift_velocity_m_s": {
+                        "type": "number",
+                        "description": "Bulk drift velocity in m/s (may be negative for a counter-streaming beam)."
+                    },
+                    "density_m3": {
+                        "type": "number",
+                        "exclusiveMinimum": 0,
+                        "description": "Physical number density of this species in m^-3. Sets the macroparticle weight W = density_m3 * length / num_particles."
+                    },
+                    "mass_kg": {
+                        "type": "number",
+                        "exclusiveMinimum": 0,
+                        "description": "Particle mass in kg."
+                    },
+                    "charge_C": {
+                        "type": "number",
+                        "description": "Particle charge in Coulombs (negative for electrons)."
+                    }
+                }
+            }
+        }
+    }
+}
